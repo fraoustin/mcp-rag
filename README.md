@@ -20,18 +20,17 @@ mcp-rag/
 ├── main.py                  Entry point: creates the server, registers the tools, starts uvicorn
 ├── config.py                All settings, read from the environment / .env file
 ├── rag_mcp.py               RagMCP: injects the list of knowledge bases into the tool descriptions
-├── basic.py                 HTTP layer: /version, /health, token authentication, CORS, logging setup
 ├── tools/
 │   ├── __init__.py          add_tools(mcp): the list of exposed tools
-│   ├── openwebui.py         Open WebUI REST client and the shared models
+│   ├── providers.py         Open WebUI REST client and the shared models
 │   ├── knowledge_bases.py   The `list_knowledge_bases` tool
 │   └── search.py            The `search_knowledge_base` tool
-├── pratical/                Reusable building blocks, independent of MCP
-│   └── logs.py              Custom logging levels and the @logging.metric decorator
 ├── requirements.txt
 ├── Dockerfile
 └── .dockerignore            Keeps .env, caches and .git out of the image
 ```
+
+The HTTP layer (`/mcp`, `/version`, `/health`, CORS, token authentication), the logging setup and the custom log levels come from the [`pratical[mcp]`](https://pypi.org/project/pratical/) package.
 
 ## Quick start
 
@@ -72,6 +71,7 @@ Every setting is an environment variable. A `.env` file is loaded at startup, an
 | `MCP_LEVEL` | `METRIC` | Log level (see [Logging](#logging)). |
 | `MCP_LOG_FORMAT` | `%(asctime)s %(levelname)-8s %(message)s` | Log line format (plain text mode). |
 | `MCP_DATE_FORMAT` | `%Y/%m/%d %H:%M:%S` | Date format in the logs. |
+| `MCP_CORS_ORIGINS` | `*` | Origins allowed to call the server from a browser: `*` for every origin, `https://a.example.com, https://b.example.com` for only these, empty to disable CORS. |
 
 ### Open WebUI
 
@@ -176,7 +176,7 @@ On top of the standard levels, the server adds four custom levels:
 
 ## Security
 
-- Always set `MCP_TOKEN` when the server can be reached from the network. Without it, anyone who can reach the port can read your documents. When a token is set, the startup log shows `Authentification by token ****xxxxx`; if this line is missing, authentication is off.
+- Always set `MCP_TOKEN` when the server can be reached from the network. Without it, anyone who can reach the port can read your documents. When a token is set, the startup log shows `Authentication by token ****xxxxx`; otherwise it logs a warning that authentication is disabled.
 - Use a dedicated Open WebUI API key with access only to the knowledge bases you want to expose, and preferably different from `MCP_TOKEN`.
 - Put the server behind a reverse proxy with HTTPS: the token travels in a header.
-- CORS accepts every origin (`*`). Restrict `allow_origins` in `basic.py` if the server is called from a browser.
+- CORS accepts every origin (`*`) by default. Restrict it with `MCP_CORS_ORIGINS`, or set it empty if no browser calls the server.

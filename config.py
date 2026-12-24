@@ -5,11 +5,12 @@ from dotenv import load_dotenv
 
 import pratical   # noqa: F401  (custom levels must exist before LOG_LEVEL is checked)
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 
 load_dotenv(override=True)
 
 MCP_NAME = "MCP Server RAG"
+# Bearer token required on every request; empty = authentication disabled
 MCP_TOKEN = os.getenv('MCP_TOKEN', '')
 MCP_HOST = os.getenv('MCP_HOST', '0.0.0.0')
 MCP_PORT = int(os.getenv('MCP_PORT', 8000))
@@ -17,8 +18,9 @@ LOG_LEVEL = os.getenv('MCP_LEVEL', 'METRIC')
 LOG_FORMAT = os.getenv('MCP_LOG_FORMAT', '%(asctime)s %(levelname)-8s %(message)s')
 DATE_FORMAT = os.getenv('MCP_DATE_FORMAT', '%Y/%m/%d %H:%M:%S')
 ENV = os.getenv('MCP_ENV', 'dev')
-
-PUBLIC_PATHS = ("/version", "/health", "/favicon.ico")
+# Origins allowed to call the server from a browser: "*" = every origin, "https://a, https://b" = only these,
+# "" = CORS disabled (enough when the server is only called by other servers)
+CORS_ORIGINS = os.getenv('MCP_CORS_ORIGINS', '*')
 
 if LOG_LEVEL not in logging.getLevelNamesMapping():
     LOG_LEVEL = 'INFO'

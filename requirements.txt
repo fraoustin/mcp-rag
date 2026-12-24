@@ -1,4 +1,3 @@
-mcp>=2
+pratical[mcp]==0.6.0
 python-dotenv==1.2.4
-rich==15.0.0
 requests>=2.30
